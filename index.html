@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Assessment — 50 Questions (20 Minutes)</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --correct-bg: #ecfdf5;
+    --correct-border: #10b981;
+    --correct-text: #065f46;
+    --wrong-bg: #fef2f2;
+    --wrong-border: #ef4444;
+    --wrong-text: #991b1b;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 80px;
+    transition: background-color 0.4s ease;
+  }
+
+  body.grade-pass {
+    background-color: #d1fae5;
+  }
+
+  body.grade-warn {
+    background-color: #fef3c7;
+  }
+
+  body.grade-fail {
+    background-color: #fee2e2;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #ffffff;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.15);
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    opacity: 0.92;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Pre-test blur & agreement modal */
+  .test-wrapper {
+    transition: filter 0.35s ease;
+  }
+
+  .test-wrapper.blurred {
+    filter: blur(8px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .start-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .start-overlay.hidden {
+    display: none;
+  }
+
+  .start-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    padding: 28px 26px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    border: 1px solid var(--border);
+  }
+
+  .start-modal h2 {
+    font-size: 1.42rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .warning-box {
+    background: #fef2f2;
+    border: 1.5px solid #ef4444;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    color: #991b1b;
+    font-size: 0.94rem;
+  }
+
+  .warning-box strong {
+    display: block;
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+    color: #7f1d1d;
+  }
+
+  .rules-list {
+    list-style: none;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 0.93rem;
+  }
+
+  .rules-list li {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rule-pass {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  .rule-retake {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+
+  .rule-fail {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+
+  .agree-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    cursor: pointer;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .agree-row input[type="checkbox"] {
+    margin-top: 3px;
+    transform: scale(1.2);
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .btn-start-modal {
+    width: 100%;
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 13px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-start-modal:hover:not(:disabled) {
+    background: var(--primary-dark);
+  }
+
+  .btn-start-modal:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  /* Always-visible sticky HUD */
+  .sticky-hud {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  .hud-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #eff6ff;
+    border: 2px solid var(--primary);
+    color: var(--primary-dark);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.25s ease;
+  }
+
+  .timer-pill.warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+
+  .timer-pill.danger {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+    animation: pulse 1s infinite;
+  }
+
+  .timer-pill.finished {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #475569;
+    animation: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .progress-info {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .progress-info span {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-weight: 600;
+  }
+
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 24px auto 0;
+    padding: 0 18px;
+  }
+
+  .timeout-banner {
+    display: none;
+    background: #fef2f2;
+    border: 1.5px solid #ef4444;
+    color: #991b1b;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .timeout-banner.visible {
+    display: block;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s;
+  }
+
+  .question-card.answered-correct {
+    border-color: var(--correct-border);
+  }
+
+  .question-card.answered-wrong {
+    border-color: var(--wrong-border);
+  }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .q-number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .q-unit-tag {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .q-prompt {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #ffffff;
+  }
+
+  .option-label:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+
+  .option-label input[type="radio"] {
+    accent-color: var(--primary);
+    transform: scale(1.12);
+    cursor: pointer;
+  }
+
+  .option-letter {
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 20px;
+  }
+
+  .option-text {
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+
+  .option-label.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
+  /* Post-submission states */
+  .option-label.correct-answer {
+    background: var(--correct-bg) !important;
+    border-color: var(--correct-border) !important;
+    color: var(--correct-text) !important;
+  }
+
+  .option-label.correct-answer .option-letter,
+  .option-label.correct-answer .option-text {
+    color: var(--correct-text) !important;
+    font-weight: 600;
+  }
+
+  .option-label.wrong-answer {
+    background: var(--wrong-bg) !important;
+    border-color: var(--wrong-border) !important;
+    color: var(--wrong-text) !important;
+  }
+
+  .option-label.wrong-answer .option-letter,
+  .option-label.wrong-answer .option-text {
+    color: var(--wrong-text) !important;
+  }
+
+  .feedback-badge {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 6px;
+    display: none;
+  }
+
+  .feedback-badge.show {
+    display: block;
+  }
+
+  .feedback-badge.correct {
+    background: var(--correct-bg);
+    color: var(--correct-text);
+  }
+
+  .feedback-badge.wrong {
+    background: var(--wrong-bg);
+    color: var(--wrong-text);
+  }
+
+  .submit-section {
+    margin-top: 32px;
+    text-align: center;
+  }
+
+  .btn-submit-large {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    font-size: 1.08rem;
+    font-weight: 700;
+    padding: 14px 36px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+  }
+
+  .btn-submit-large:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+  }
+
+  .btn-submit-large:disabled {
+    background: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .results-panel {
+    display: none;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.12);
+    margin-bottom: 24px;
+  }
+
+  .results-panel.visible {
+    display: block;
+  }
+
+  .results-panel.grade-pass {
+    background-color: #ecfdf5;
+    border-color: #10b981;
+  }
+
+  .results-panel.grade-pass .score-circle {
+    background: #d1fae5;
+    border-color: #10b981;
+  }
+
+  .results-panel.grade-pass .score-big,
+  .results-panel.grade-pass h2 {
+    color: #065f46;
+  }
+
+  .results-panel.grade-warn {
+    background-color: #fffbeb;
+    border-color: #f59e0b;
+  }
+
+  .results-panel.grade-warn .score-circle {
+    background: #fef3c7;
+    border-color: #f59e0b;
+  }
+
+  .results-panel.grade-warn .score-big,
+  .results-panel.grade-warn h2 {
+    color: #92400e;
+  }
+
+  .results-panel.grade-fail {
+    background-color: #fef2f2;
+    border-color: #ef4444;
+  }
+
+  .results-panel.grade-fail .score-circle {
+    background: #fee2e2;
+    border-color: #ef4444;
+  }
+
+  .results-panel.grade-fail .score-big,
+  .results-panel.grade-fail h2 {
+    color: #991b1b;
+  }
+
+  .score-circle {
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    border: 6px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+
+  .score-big {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    line-height: 1.1;
+  }
+
+  .score-sub {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .results-panel h2 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+  }
+
+  .results-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 18px 0 22px;
+    flex-wrap: wrap;
+  }
+
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    min-width: 125px;
+  }
+
+  .stat-val {
+    font-size: 1.38rem;
+    font-weight: 700;
+  }
+
+  .stat-val.green { color: #059669; }
+  .stat-val.red { color: #dc2626; }
+  .stat-val.gray { color: #475569; }
+
+  .stat-lbl {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .question-card { padding: 16px; }
+    .q-prompt { font-size: 1.05rem; }
+    .hud-inner { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="start-overlay" id="startOverlay">
+  <div class="start-modal">
+    <h2>&#9888;&#65039; Important Test Rules</h2>
+
+    <div class="warning-box">
+      <strong>Strict Anti-Cheating Rule — Automatic Fail:</strong>
+      Do <u>not</u> close this window, switch to other apps/tabs, or tap on any incoming notification during the test. Leaving this screen even once will <strong>immediately end the test and mark you as FAILED</strong>.
+    </div>
+
+    <p style="font-size: 0.92rem; font-weight: 700; color: #334155; margin-bottom: 8px;">Scoring &amp; Passing Thresholds (20 Minutes / 50 Questions):</p>
+    <ul class="rules-list">
+      <li class="rule-pass"><span>40 – 50 Correct</span><span>PASSED</span></li>
+      <li class="rule-retake"><span>30 – 39 Correct</span><span>RETAKE REQUIRED</span></li>
+      <li class="rule-fail"><span>Below 30 Correct (or Leaving Screen)</span><span>FAILED</span></li>
+    </ul>
+
+    <label class="agree-row" for="agreeCheckbox">
+      <input type="checkbox" id="agreeCheckbox">
+      <span>I have read and agree to the rules above. I understand that switching apps or clicking notifications will automatically fail my test.</span>
+    </label>
+
+    <button type="button" class="btn-start-modal" id="confirmStartBtn" disabled>Start Test</button>
+  </div>
+</div>
+
+<div class="test-wrapper blurred" id="testWrapper">
+
+<header>
+  <h1>Vocabulary Assessment — 50 Random Words</h1>
+  <p>5 clear, simple options per word. You have <strong>20 minutes</strong> — when time ends, your score is calculated automatically.</p>
+</header>
+
+<div class="sticky-hud">
+  <div class="hud-inner">
+    <div class="timer-pill" id="timerPill" title="Remaining Time">
+      <span>&#9201;</span>
+      <span id="timerDisplay">20:00</span>
+    </div>
+
+    <div class="hud-right">
+      <div class="progress-info">
+        Answered: <span id="answeredCount">0</span> / <span id="totalCount">50</span>
+      </div>
+      <button type="button" class="btn-secondary" id="newSetBtn">Reshuffle Order &amp; Restart</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="timeout-banner" id="timeoutBanner">
+    Time's up! Your 20 minutes have ended and your test was automatically submitted.
+  </div>
+
+  <div class="results-panel" id="resultsPanel">
+    <div class="score-circle">
+      <div class="score-big" id="scoreFraction">0 / 50</div>
+      <div class="score-sub" id="scorePercent">0%</div>
+    </div>
+    <h2 id="resultHeading">Test Complete!</h2>
+    <p id="resultMessage" style="color: var(--muted); max-width: 520px; margin: 0 auto;"></p>
+
+    <div class="results-stats">
+      <div class="stat-box">
+        <div class="stat-val green" id="statCorrect">0</div>
+        <div class="stat-lbl">Correct Answers</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val red" id="statWrong">0</div>
+        <div class="stat-lbl">Incorrect</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val gray" id="statUnanswered">0</div>
+        <div class="stat-lbl">Unanswered</div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <button type="button" class="btn-primary" id="startNewBtn">Retake 50-Word Test (20:00)</button>
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="submit-section">
+    <button type="button" class="btn-submit-large" id="submitBtn">Finish &amp; Count Correct Answers</button>
+  </div>
+</div>
+
+</div><!-- end .test-wrapper -->
+
+<script>
+const FULL_VOCAB = [{"unit": "Unit 15 (Pages 31–39)", "word": "Pavement", "correct": "A raised path beside a road where people walk", "distractors": ["The middle highway lane made for fast trucks", "An underground tunnel built for subway trains", "A wide grassy field used for football games", "A wooden bridge crossing over a deep river"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Impose", "correct": "Force people to accept a new rule or tax", "distractors": ["Suggest a friendly idea for people to try", "Cancel an old rule that nobody likes", "Ask politely for permission before starting", "Wait to decide until everyone feels happy"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Convenience food", "correct": "Ready-made food needing almost no cooking", "distractors": ["Raw vegetables pulled straight from farm soil", "Slow-cooked meals taking four hours to prepare", "Homemade bread baked from scratch at home", "Fresh fruit picked directly off a garden tree"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Supervise", "correct": "Watch and guide how others do their work", "distractors": ["Do every single job completely alone", "Pay for a project without checking it", "Quit a leadership job ahead of time", "Interview new workers before hiring them"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Counter-intuitive", "correct": "True even though it feels opposite to common sense", "distractors": ["Completely obvious to anyone using basic logic", "Totally false even though it sounds very smart", "Easy to predict from everyday life experience", "Proven right away by a quick, simple guess"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Subsequent", "correct": "Coming right after something else in time", "distractors": ["Happening long before the main event", "Occurring at the exact same second", "Stopping anything else from happening next", "Going backward to repeat the first step"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Subsidies", "correct": "Government money paid to keep prices low", "distractors": ["Fines paid for sending taxes too late", "Expensive loans from a private city bank", "Free gifts collected from local neighbors", "Profits divided among company owners"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Struck", "correct": "Hit hard or suddenly caught someone's attention", "distractors": ["Slowly disappeared from memory over many years", "Stepped aside to avoid touching anything", "Spoke in a quiet whisper so nobody heard", "Prepared carefully over several long months"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Rewards", "correct": "Prizes given for good work or effort", "distractors": ["Fines charged for breaking workplace rules", "Regular hourly pay owed for normal work", "Borrowed money that must be paid back", "Free gifts given even if nobody works"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Manual", "correct": "Done or worked by hand, not by machine", "distractors": ["Controlled automatically by smart software", "Running on its own with a digital clock", "Operated simply by speaking voice commands", "Built completely by factory robots"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Commercial", "correct": "Made or done to sell and earn a profit", "distractors": ["Run purely as a free charity for the poor", "Made only for private use inside one family", "Paid for by gifts with nothing ever sold", "Used only by scientists inside a university"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Promote", "correct": "Actively support or encourage something to grow", "distractors": ["Stop a new project from moving forward", "Hide important news from ordinary people", "Move a worker down to a lower job", "Stay silent and take neither side"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "A key obstacle", "correct": "A major problem blocking progress or success", "distractors": ["A helpful shortcut that finishes work faster", "A tiny problem fixed in just two seconds", "An essential tool needed to start a job", "A big prize awarded after finishing a race"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Criticism", "correct": "Pointing out faults or disapproving of something", "distractors": ["Warm praise for doing an amazing job", "Quiet silence without judging anyone", "Happy agreement with every single idea", "Kind compliments meant to make people smile"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Threshold", "correct": "The exact point or limit where something starts", "distractors": ["The final ending after everything is finished", "The average grade across a whole school", "A back road that avoids the main gate", "A delay that stops a machine from starting"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Prioritizing", "correct": "Doing the most important things first", "distractors": ["Leaving urgent work until the very last minute", "Treating small chores as equal to big emergencies", "Skipping deadlines to play video games", "Canceling hard tasks so you can rest"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Boundaries", "correct": "Clear limits showing where things or rules stop", "distractors": ["Open doors inviting everyone to walk inside", "Public parks shared freely by all citizens", "Short paths linking two neighboring yards", "Prizes given for ignoring old traditions"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Unconscious mind", "correct": "Thoughts and feelings working without you noticing", "distractors": ["Careful step-by-step math during a school test", "Focused attention while reading a book aloud", "Remembering a phone number for ten seconds", "Written lists kept on a desk to remind you"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Burn", "correct": "Use up body energy or destroy with fire", "distractors": ["Save extra calories inside body fat", "Turn liquid water into solid hard ice", "Keep fresh food safe inside glass jars", "Save petrol by switching off a car engine"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Awareness", "correct": "Knowing and noticing what is happening around you", "distractors": ["Having zero idea about what is going on", "Refusing to admit facts that everyone can see", "Forgetting simple tasks because you feel tired", "Feeling confused about basic classroom rules"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Loan", "correct": "Borrowed money paid back later with extra fees", "distractors": ["Free prize money you never pay back", "Monthly pay earned from a full-time job", "Personal cash kept safely at home", "A fine paid for breaking a company rule"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Reusable", "correct": "Able to be used again many times", "distractors": ["Meant to be thrown in the trash after one use", "Melting away in water after a few minutes", "Too weak to survive being washed once", "Made only from brand-new plastic materials"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Tiny homes", "correct": "Very small houses built for simple, low-cost living", "distractors": ["Huge luxury mansions with private swimming pools", "Tall glass office buildings in city centers", "Cloth camping tents used for weekend trips", "Large two-story houses built for big families"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Sleep on it", "correct": "Wait until tomorrow before making a big choice", "distractors": ["Make a fast choice without thinking at all", "Stay awake all night arguing over small points", "Forget a problem and never think about it again", "Ask a friend to choose for you right away"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Essential", "correct": "Completely necessary; impossible to do without", "distractors": ["Optional and very easy to skip", "Nice to have as a pretty decoration", "Helpful only once every ten years", "Old-fashioned and ready to throw away"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Integrity", "correct": "Being honest with strong moral values", "distractors": ["Willingness to cheat whenever nobody is watching", "Skill at tricking people using sweet words", "Fame gained from posting funny online videos", "Deep knowledge of difficult computer code"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Time-saving", "correct": "Helping you finish a job much faster", "distractors": ["Needing extra hours of slow hand work", "Slowing down work to check tiny details", "Made for long, lazy Sunday afternoons", "Pushing deadlines back by several weeks"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Justified", "correct": "Having a fair and good reason", "distractors": ["Done out of anger with no good reason", "Happening by pure luck without any plan", "Strictly forbidden by every local law", "Made to sound worse just to get sympathy"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Initially", "correct": "At first; in the beginning", "distractors": ["At the very end after everything finishes", "Forever without changing at any point", "Suddenly right before the final bell", "Rarely during the middle of a job"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Lobbying", "correct": "Trying to persuade politicians to change laws", "distractors": ["Counting paper votes after a national election", "Sending police to enforce a judge's order", "Writing neutral news stories about parliament", "Refusing to buy goods from foreign companies"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Valuable", "correct": "Very useful, important, or worth a lot of money", "distractors": ["Useless trash ready to be thrown away", "A tiny detail that matters to nobody", "Cheaply built and broken within minutes", "Harmful to your health and daily focus"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Unauthorised", "correct": "Done without official permission or legal approval", "distractors": ["Signed and approved by the company director", "Allowed under clear government safety rules", "Openly encouraged by every office manager", "Checked and approved by security guards"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Potential", "correct": "Natural ability to grow or succeed in the future", "distractors": ["Past success already finished years ago", "Total inability to learn anything new", "An old record that can never be broken", "An instant prize given before any work"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Enormous", "correct": "Extremely big in size or amount", "distractors": ["Too tiny to see without a microscope", "Completely average in height and weight", "Slightly smaller than a standard size", "Small enough to fit inside a shirt pocket"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Traditional cuisine", "correct": "Classic local cooking passed down through generations", "distractors": ["Modern lab food created with science tools", "Quick drive-thru burgers invented last year", "Dried space rations packed for astronauts", "Experimental dishes invented last week"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Fast-paced", "correct": "Happening or moving very quickly", "distractors": ["Planned slowly over many months", "Repeated in a calm, slow daily routine", "Requiring heavy lifting to finish", "Often delayed by small problems"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Responsible", "correct": "Having a duty to take care of something", "distractors": ["Free from blame when things go wrong", "Acting fast without thinking about results", "Waiting for others to solve your problems", "Not knowing what the rules actually are"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Up-to-date", "correct": "Having the newest facts or technology", "distractors": ["Kept in its original old style", "Planned to start ten years from now", "Checked once long ago and never again", "Made easier for young children to read"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Simultaneously", "correct": "Happening at the exact same time", "distractors": ["Taking turns one person after another", "Delayed by three hours between steps", "Happening once every second year", "Finished long before the next step begins"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Residents", "correct": "People who live permanently in a place", "distractors": ["Tourists staying at a hotel for two days", "Drivers passing through town on a highway", "Inspectors visiting a building once a year", "Workers hired for one week to paint walls"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Common sense", "correct": "Good, practical judgment in everyday life", "distractors": ["Difficult university math learned from books", "Old lucky charms with no real logic", "Wild guessing during a dangerous emergency", "Memorizing long laws written by judges"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Aggression", "correct": "Angry, hostile, or violent behavior", "distractors": ["Calm patience during a difficult talk", "Polite agreement to keep everyone peaceful", "Quiet shyness around unfamiliar people", "Warm kindness shown to new neighbors"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Correlates", "correct": "Has a clear connection or pattern with something", "distractors": ["Exists completely alone with zero connection", "Goes against every known rule of science", "Replaces an older machine with a newer one", "Happens purely by random chance"]}, {"unit": "Unit 18 (Pages 50–61, 66–72)", "word": "Property", "correct": "Land and buildings owned by someone", "distractors": ["Public city parks open to everyone for free", "Empty desert land owned by nobody at all", "Rental cars borrowed for a weekend holiday", "Music files saved on a personal laptop"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Private", "correct": "Owned by a person or company, not the government", "distractors": ["Paid for completely by public tax money", "Open to every citizen for free", "Run directly by the local city mayor", "Owned equally by all people in town"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Districts", "correct": "Separate official areas inside a city or region", "distractors": ["Long highways connecting two different countries", "Single bedrooms inside one family house", "Private backyards owned by next-door neighbors", "Small tents set up at a weekend market"]}, {"unit": "Unit 13 (Pages 2–13)", "word": "Financial burden", "correct": "A heavy cost that causes money stress", "distractors": ["Surprise profit earned from a smart deal", "A tiny fee paid easily without worry", "Extra tax money returned to a family", "Spare cash saved in a bank account"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Regardless", "correct": "Continuing anyway despite problems or risks", "distractors": ["Waiting until the weather becomes sunny", "Stopping immediately when a small problem appears", "Changing your mind at the tiniest excuse", "Moving forward only when success is guaranteed"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Accurate", "correct": "Completely right and free from mistakes", "distractors": ["Roughly guessed with many small errors", "Full of wrong numbers and spelling mistakes", "Based on wild guesses instead of real facts", "Stretched to sound much bigger than true"]}, {"unit": "Unit 14 (Pages 15–28)", "word": "Advent", "correct": "The arrival of an important invention or change", "distractors": ["The slow disappearance of an old custom", "A delay that pushes back a product launch", "The failure of a new tool to work properly", "A new law banning phones from schools"]}];
+
+const LETTERS = ["A", "B", "C", "D", "E"];
+const TEST_SIZE = 50;
+const DURATION_SECONDS = 20 * 60; // 20 minutes
+
+let currentQuestions = [];
+let userAnswers = {};
+let hasStarted = false;
+let isSubmitted = false;
+let secondsRemaining = DURATION_SECONDS;
+let timerInterval = null;
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildQuestions(items) {
+  return items.map((item, idx) => {
+    const allOptions = shuffleArray([
+      { text: item.correct, isCorrect: true },
+      ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+    ]);
+
+    return {
+      id: idx + 1,
+      unit: item.unit,
+      word: item.word,
+      correctDefinition: item.correct,
+      options: allOptions
+    };
+  });
+}
+
+function formatTime(totalSecs) {
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateTimerUI() {
+  const display = document.getElementById("timerDisplay");
+  const pill = document.getElementById("timerPill");
+  display.textContent = formatTime(secondsRemaining);
+
+  pill.classList.remove("warning", "danger", "finished");
+  if (isSubmitted) {
+    pill.classList.add("finished");
+  } else if (secondsRemaining <= 60) {
+    pill.classList.add("danger");
+  } else if (secondsRemaining <= 240) {
+    pill.classList.add("warning");
+  }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  secondsRemaining = DURATION_SECONDS;
+  updateTimerUI();
+
+  timerInterval = setInterval(() => {
+    if (isSubmitted) {
+      clearInterval(timerInterval);
+      return;
+    }
+    secondsRemaining--;
+    if (secondsRemaining <= 0) {
+      secondsRemaining = 0;
+      updateTimerUI();
+      clearInterval(timerInterval);
+      gradeQuiz(true);
+    } else {
+      updateTimerUI();
+    }
+  }, 1000);
+}
+
+function updateProgress() {
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById("answeredCount").textContent = answered;
+  document.getElementById("totalCount").textContent = currentQuestions.length;
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+
+  currentQuestions.forEach((q, qIndex) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.id = `card-${qIndex}`;
+
+    const selectedIdx = userAnswers[qIndex];
+
+    if (isSubmitted) {
+      const correctIdx = q.options.findIndex(o => o.isCorrect);
+      if (selectedIdx === correctIdx) {
+        card.classList.add("answered-correct");
+      } else {
+        card.classList.add("answered-wrong");
+      }
+    }
+
+    let optionsHtml = "";
+    q.options.forEach((opt, optIdx) => {
+      const isChecked = selectedIdx === optIdx ? "checked" : "";
+      const isDisabled = isSubmitted ? "disabled" : "";
+      let extraClass = "";
+
+      if (!isSubmitted && selectedIdx === optIdx) {
+        extraClass = "selected";
+      } else if (isSubmitted) {
+        if (opt.isCorrect) {
+          extraClass = "correct-answer";
+        } else if (selectedIdx === optIdx && !opt.isCorrect) {
+          extraClass = "wrong-answer";
+        }
+      }
+
+      optionsHtml += `
+        <label class="option-label ${extraClass}" for="q_${qIndex}_opt_${optIdx}">
+          <input type="radio"
+                 id="q_${qIndex}_opt_${optIdx}"
+                 name="question_${qIndex}"
+                 value="${optIdx}"
+                 ${isChecked}
+                 ${isDisabled}
+                 onchange="selectOption(${qIndex}, ${optIdx})">
+          <span class="option-letter">${LETTERS[optIdx]}.</span>
+          <span class="option-text">${opt.text}</span>
+        </label>
+      `;
+    });
+
+    let feedbackHtml = "";
+    if (isSubmitted) {
+      const correctIdx = q.options.findIndex(o => o.isCorrect);
+      if (selectedIdx === correctIdx) {
+        feedbackHtml = `<div class="feedback-badge show correct">&#10003; Correct!</div>`;
+      } else if (selectedIdx === undefined) {
+        feedbackHtml = `<div class="feedback-badge show wrong">&#10007; Unanswered — Correct answer: ${LETTERS[correctIdx]} (${q.correctDefinition})</div>`;
+      } else {
+        feedbackHtml = `<div class="feedback-badge show wrong">&#10007; Incorrect — Correct answer: ${LETTERS[correctIdx]} (${q.correctDefinition})</div>`;
+      }
+    }
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-number">Question ${qIndex + 1} of ${currentQuestions.length}</span>
+        <span class="q-unit-tag">${q.unit}</span>
+      </div>
+      <div class="q-prompt">What is the meaning of "<span style="color: var(--primary-dark);">${q.word}</span>"?</div>
+      <div class="options-grid">${optionsHtml}</div>
+      ${feedbackHtml}
+    `;
+
+    container.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+window.selectOption = function(qIndex, optIdx) {
+  if (isSubmitted) return;
+  userAnswers[qIndex] = optIdx;
+  const card = document.getElementById(`card-${qIndex}`);
+  if (card) {
+    const labels = card.querySelectorAll(".option-label");
+    labels.forEach((lbl, idx) => {
+      lbl.classList.toggle("selected", idx === optIdx);
+    });
+  }
+  updateProgress();
+};
+
+function gradeQuiz(autoExpired = false, leftWindow = false) {
+  if (isSubmitted) return;
+  isSubmitted = true;
+  clearInterval(timerInterval);
+  updateTimerUI();
+
+  document.getElementById("submitBtn").disabled = true;
+
+  const banner = document.getElementById("timeoutBanner");
+  if (leftWindow) {
+    banner.textContent = "Automatic Fail: You closed/minimized the window, switched apps, or tapped a notification during the test.";
+    banner.classList.add("visible");
+  } else if (autoExpired) {
+    banner.textContent = "Time's up! Your 20 minutes have ended and your test was automatically submitted.";
+    banner.classList.add("visible");
+  }
+
+  let correctCount = 0;
+  let wrongCount = 0;
+  let unansweredCount = 0;
+
+  currentQuestions.forEach((q, idx) => {
+    const selected = userAnswers[idx];
+    const correctIdx = q.options.findIndex(o => o.isCorrect);
+    if (selected === undefined) {
+      unansweredCount++;
+    } else if (selected === correctIdx) {
+      correctCount++;
+    } else {
+      wrongCount++;
+    }
+  });
+
+  const total = currentQuestions.length;
+  const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  const elapsedSecs = DURATION_SECONDS - secondsRemaining;
+  const timeTakenStr = formatTime(elapsedSecs);
+
+  document.getElementById("scoreFraction").textContent = `${correctCount} / ${total}`;
+  document.getElementById("scorePercent").textContent = `${pct}%`;
+  document.getElementById("statCorrect").textContent = correctCount;
+  document.getElementById("statWrong").textContent = wrongCount;
+  document.getElementById("statUnanswered").textContent = unansweredCount;
+
+  const panel = document.getElementById("resultsPanel");
+  document.body.classList.remove("grade-pass", "grade-warn", "grade-fail");
+  panel.classList.remove("grade-pass", "grade-warn", "grade-fail");
+
+  let gradeClass = "grade-fail";
+  let statusLabel = "Failed";
+  if (leftWindow) {
+    gradeClass = "grade-fail";
+    statusLabel = "Automatically Failed (Left Test Window)";
+  } else if (correctCount >= 40) {
+    gradeClass = "grade-pass";
+    statusLabel = "Passed!";
+  } else if (correctCount >= 30) {
+    gradeClass = "grade-warn";
+    statusLabel = "Retake Required (30–39)";
+  }
+
+  document.body.classList.add(gradeClass);
+  panel.classList.add(gradeClass);
+
+  const heading = document.getElementById("resultHeading");
+  const msg = document.getElementById("resultMessage");
+  if (leftWindow) {
+    heading.textContent = `Test Terminated — ${statusLabel}`;
+    msg.textContent = `You left the test window or opened another app/notification after answering ${correctCount} correct. Under test rules, this counts as an automatic fail.`;
+  } else {
+    heading.textContent = autoExpired ? `Time Expired — ${statusLabel}` : `Test Complete — ${statusLabel}`;
+    msg.textContent = `You scored ${correctCount} out of ${total} correct (${pct}%) in ${timeTakenStr}. Scroll down to review all 50 questions and their correct answers.`;
+  }
+
+  renderQuiz();
+
+  panel.classList.add("visible");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function prepareTestLocked() {
+  hasStarted = false;
+  isSubmitted = false;
+  userAnswers = {};
+  clearInterval(timerInterval);
+  secondsRemaining = DURATION_SECONDS;
+  updateTimerUI();
+
+  document.body.classList.remove("grade-pass", "grade-warn", "grade-fail");
+  const panel = document.getElementById("resultsPanel");
+  panel.classList.remove("visible", "grade-pass", "grade-warn", "grade-fail");
+  document.getElementById("submitBtn").disabled = false;
+  document.getElementById("timeoutBanner").classList.remove("visible");
+
+  // Reset agreement gate and blur background test
+  const agreeBox = document.getElementById("agreeCheckbox");
+  const confirmBtn = document.getElementById("confirmStartBtn");
+  agreeBox.checked = false;
+  confirmBtn.disabled = true;
+  document.getElementById("startOverlay").classList.remove("hidden");
+  document.getElementById("testWrapper").classList.add("blurred");
+
+  const selected50 = shuffleArray(FULL_VOCAB).slice(0, TEST_SIZE);
+  currentQuestions = buildQuestions(selected50);
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function beginActiveTest() {
+  if (hasStarted) return;
+  hasStarted = true;
+  document.getElementById("startOverlay").classList.add("hidden");
+  document.getElementById("testWrapper").classList.remove("blurred");
+  startTimer();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Detect leaving window, switching tabs/apps, or tapping incoming notifications
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && hasStarted && !isSubmitted) {
+    gradeQuiz(false, true);
+  }
+});
+
+window.addEventListener("blur", () => {
+  if (hasStarted && !isSubmitted) {
+    gradeQuiz(false, true);
+  }
+});
+
+document.getElementById("agreeCheckbox").addEventListener("change", (e) => {
+  document.getElementById("confirmStartBtn").disabled = !e.target.checked;
+});
+
+document.getElementById("confirmStartBtn").addEventListener("click", beginActiveTest);
+document.getElementById("submitBtn").addEventListener("click", () => gradeQuiz(false, false));
+document.getElementById("newSetBtn").addEventListener("click", prepareTestLocked);
+document.getElementById("startNewBtn").addEventListener("click", prepareTestLocked);
+
+// Prepare locked & blurred test on load
+prepareTestLocked();
+</script>
+</body>
+</html>
